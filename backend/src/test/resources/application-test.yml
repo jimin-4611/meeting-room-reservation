@@ -1,0 +1,9 @@
+# 테스트는 개발용 DB(meeting_room)를 건드리지 않도록 별도 DB를 쓴다.
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3310/meeting_room_test?createDatabaseIfNotExist=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8&sessionVariables=innodb_lock_wait_timeout=3
+  jpa:
+    show-sql: false
+  sql:
+    init:
+      schema-locations: classpath:reset-schema.sql, classpath:schema.sql
