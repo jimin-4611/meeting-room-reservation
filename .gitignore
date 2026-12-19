@@ -12,6 +12,9 @@ desktop.ini
 .env
 .env.*
 
+# 작업용 완료 원장 (제출물 아님)
+GATES.md
+
 # 로그
 *.log
 logs/
