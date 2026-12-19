@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: meeting-room-reservation
+
+  datasource:
+    url: jdbc:mysql://localhost:3310/meeting_room?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&sessionVariables=innodb_lock_wait_timeout=3
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  sql:
+    init:
+      mode: always
+
+server:
+  port: 8080

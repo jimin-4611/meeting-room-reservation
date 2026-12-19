@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 환경 변수·개인 설정
+.env
+.env.*
+
+# 로그
+*.log
+logs/
+
+# Node (frontend)
+node_modules/
+dist/
+
+# k6 결과 원본 (README에 넣을 캡처·로그는 docs/에 따로 저장)
+k6/results/
