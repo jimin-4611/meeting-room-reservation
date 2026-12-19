@@ -5,13 +5,15 @@ import Toast from './components/Toast.jsx'
 import { useToast } from './hooks/useToast.js'
 import RoomListPage from './pages/RoomListPage.jsx'
 import ReservationListPage from './pages/ReservationListPage.jsx'
-import { seoulNow } from './utils/time.js'
+import ReservationSheet from './pages/ReservationSheet.jsx'
+import { formatDateLabel, seoulNow } from './utils/time.js'
 
 const UPCOMING = '' // 예약 현황 날짜 필터의 '오늘 이후'
 
 export default function App() {
   const [view, setView] = useState('rooms')
   const [rooms, setRooms] = useState({ data: [], loading: true, error: null })
+  const [sheetRoom, setSheetRoom] = useState(null)
   // 예약 현황 필터는 화면을 오가도 유지한다. 회의실 카드의 '예약현황보기'가 값을 바꿔 넣는다.
   const [reservationFilter, setReservationFilter] = useState(() => ({
     date: seoulNow().date,
@@ -40,6 +42,8 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
+  const closeSheet = useCallback(() => setSheetRoom(null), [])
+
   const showRoomReservations = (roomId) => {
     setReservationFilter((f) => ({ ...f, roomId, date: UPCOMING, keyword: '' }))
     navigate('reservations')
@@ -47,12 +51,12 @@ export default function App() {
 
   return (
     <div className="layout">
-      <main className="page">
+      <main className="page" inert={!!sheetRoom}>
         {view === 'rooms' ? (
           <RoomListPage
             rooms={rooms}
             onRetry={loadRooms}
-            onReserve={() => {}}
+            onReserve={setSheetRoom}
             onShowReservations={showRoomReservations}
           />
         ) : (
@@ -64,9 +68,19 @@ export default function App() {
           />
         )}
       </main>
-      <aside className="remote-wrap">
+      <aside className="remote-wrap" inert={!!sheetRoom}>
         <Remote view={view} onNavigate={navigate} />
       </aside>
+      {sheetRoom && (
+        <ReservationSheet
+          room={sheetRoom}
+          onClose={closeSheet}
+          onReserved={(r) => {
+            setSheetRoom(null)
+            show(`예약했어요. ${r.roomName} · ${formatDateLabel(r.date)} ${r.startTime}~${r.endTime}`)
+          }}
+        />
+      )}
       <Toast toast={toast} />
     </div>
   )
