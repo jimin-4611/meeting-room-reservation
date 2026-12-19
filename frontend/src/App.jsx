@@ -1,9 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getRooms } from './api/client.js'
+import Remote from './components/Remote.jsx'
+import Toast from './components/Toast.jsx'
+import { useToast } from './hooks/useToast.js'
 import RoomListPage from './pages/RoomListPage.jsx'
+import ReservationListPage from './pages/ReservationListPage.jsx'
+import { seoulNow } from './utils/time.js'
+
+const UPCOMING = '' // 예약 현황 날짜 필터의 '오늘 이후'
 
 export default function App() {
+  const [view, setView] = useState('rooms')
   const [rooms, setRooms] = useState({ data: [], loading: true, error: null })
+  // 예약 현황 필터는 화면을 오가도 유지한다. 회의실 카드의 '예약현황보기'가 값을 바꿔 넣는다.
+  const [reservationFilter, setReservationFilter] = useState(() => ({
+    date: seoulNow().date,
+    roomId: null,
+    keyword: '',
+  }))
+  const { toast, show } = useToast()
 
   const loadRooms = useCallback(async () => {
     setRooms((r) => ({ ...r, loading: true, error: null }))
@@ -20,11 +35,39 @@ export default function App() {
     loadRooms()
   }, [loadRooms])
 
+  const navigate = (next) => {
+    setView(next)
+    window.scrollTo({ top: 0 })
+  }
+
+  const showRoomReservations = (roomId) => {
+    setReservationFilter((f) => ({ ...f, roomId, date: UPCOMING, keyword: '' }))
+    navigate('reservations')
+  }
+
   return (
     <div className="layout">
       <main className="page">
-        <RoomListPage rooms={rooms} onRetry={loadRooms} onReserve={() => {}} onShowReservations={() => {}} />
+        {view === 'rooms' ? (
+          <RoomListPage
+            rooms={rooms}
+            onRetry={loadRooms}
+            onReserve={() => {}}
+            onShowReservations={showRoomReservations}
+          />
+        ) : (
+          <ReservationListPage
+            rooms={rooms}
+            filter={reservationFilter}
+            onFilterChange={setReservationFilter}
+            onToast={show}
+          />
+        )}
       </main>
+      <aside className="remote-wrap">
+        <Remote view={view} onNavigate={navigate} />
+      </aside>
+      <Toast toast={toast} />
     </div>
   )
 }
