@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cancelReservation, getReservations } from '../api/client.js'
 import Icon from '../components/Icon.jsx'
+import ScrollRow from '../components/ScrollRow.jsx'
 import StatusBox from '../components/StatusBox.jsx'
 import {
   addDays,
@@ -212,7 +213,7 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
       <section className="filters" aria-label="예약 필터">
         <div className="filters__row">
           <span className="filters__label">날짜</span>
-          <div className="date-filter">
+          <ScrollRow className="date-filter">
             <button
               type="button"
               className="icon-btn icon-btn--box"
@@ -249,7 +250,7 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
             >
               오늘 이후
             </button>
-          </div>
+          </ScrollRow>
         </div>
         <div className="filters__row">
           <span className="filters__label">회의실</span>
@@ -283,37 +284,39 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
         </label>
       </section>
 
-      {!result.loading && !result.error && (
-        <div className="count">
-          <span>
-            {date ? formatLongDateLabel(date) : '오늘 이후'} · 예약 <strong>{visible.length}</strong>건
-          </span>
-        </div>
-      )}
+      <div className="results">
+        {!result.loading && !result.error && (
+          <div className="count">
+            <span>
+              {date ? formatLongDateLabel(date) : '오늘 이후'} · 예약 <strong>{visible.length}</strong>건
+            </span>
+          </div>
+        )}
 
-      <StatusBox
-        loading={result.loading}
-        error={result.error}
-        onRetry={refresh}
-        empty={visible.length === 0}
-        emptyText="조건에 맞는 예약이 없어요."
-      />
+        <StatusBox
+          loading={result.loading}
+          error={result.error}
+          onRetry={refresh}
+          empty={visible.length === 0}
+          emptyText="조건에 맞는 예약이 없어요."
+        />
 
-      {!result.loading && !result.error && visible.length > 0 && (
-        date ? (
-          <ul className="list">{visible.map(renderRow)}</ul>
-        ) : (
-          groups.map(([date, list]) => (
-            <section key={date} className="group">
-              <h2 className="group__title">
-                {formatDateLabel(date)}
-                {date === today && <span className="badge">오늘</span>}
-              </h2>
-              <ul className="list">{list.map(renderRow)}</ul>
-            </section>
-          ))
-        )
-      )}
+        {!result.loading && !result.error && visible.length > 0 && (
+          date ? (
+            <ul className="list">{visible.map(renderRow)}</ul>
+          ) : (
+            groups.map(([date, list]) => (
+              <section key={date} className="group">
+                <h2 className="group__title">
+                  {formatDateLabel(date)}
+                  {date === today && <span className="badge">오늘</span>}
+                </h2>
+                <ul className="list">{list.map(renderRow)}</ul>
+              </section>
+            ))
+          )
+        )}
+      </div>
     </>
   )
 }

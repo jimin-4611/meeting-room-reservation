@@ -31,10 +31,7 @@ export default function Calendar({ value, today, onChange }) {
   for (let d = 1; d <= days; d++) {
     const iso = `${view.year}-${pad(view.month + 1)}-${pad(d)}`
     const past = iso < today
-    const weekday = (firstDay + d - 1) % 7
     const cls = ['cal__day']
-    if (weekday === 0) cls.push('cal__day--sun')
-    if (weekday === 6) cls.push('cal__day--sat')
     if (iso === value) cls.push('cal__day--on')
     cells.push(
       <button
@@ -55,19 +52,21 @@ export default function Calendar({ value, today, onChange }) {
   return (
     <div className="cal">
       <div className="cal__head">
-        <button type="button" className="icon-btn" disabled={!canGoPrev} onClick={() => move(-1)} aria-label="이전 달">
-          <Icon name="chevronLeft" size={22} />
-        </button>
         <span className="cal__title">
           {view.year}. {pad(view.month + 1)}
         </span>
-        <button type="button" className="icon-btn" onClick={() => move(1)} aria-label="다음 달">
-          <Icon name="chevronRight" size={22} />
-        </button>
+        <div className="cal__nav">
+          <button type="button" className="icon-btn" disabled={!canGoPrev} onClick={() => move(-1)} aria-label="이전 달">
+            <Icon name="chevronLeft" size={22} />
+          </button>
+          <button type="button" className="icon-btn" onClick={() => move(1)} aria-label="다음 달">
+            <Icon name="chevronRight" size={22} />
+          </button>
+        </div>
       </div>
       <div className="cal__grid">
-        {WEEKDAYS.map((w, i) => (
-          <div key={w} className={`cal__wd${i === 0 ? ' cal__day--sun' : ''}${i === 6 ? ' cal__day--sat' : ''}`}>
+        {WEEKDAYS.map((w) => (
+          <div key={w} className="cal__wd">
             {w}
           </div>
         ))}

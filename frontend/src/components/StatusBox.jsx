@@ -5,7 +5,7 @@ export default function StatusBox({ loading, error, empty, emptyText, onRetry, e
       <div className="status status--error">
         <p>{error}</p>
         {onRetry && (
-          <button type="button" className="btn btn--outline btn--sm" onClick={onRetry}>
+          <button type="button" className="btn btn--outline" onClick={onRetry}>
             다시 시도
           </button>
         )}

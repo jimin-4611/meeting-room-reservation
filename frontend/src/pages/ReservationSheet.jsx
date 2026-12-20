@@ -173,23 +173,22 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
           {step === 1 ? (
             <>
               <Calendar value={date} today={today} onChange={changeDate} />
-              <hr className="divider" />
               {reserved.error ? (
                 <div className="status status--error">
                   <p>{reserved.error}</p>
-                  <button type="button" className="btn btn--outline btn--sm" onClick={refetch}>
+                  <button type="button" className="btn btn--outline" onClick={refetch}>
                     다시 시도
                   </button>
                 </div>
               ) : (
-                <>
+                <div className="stack">
                   {reserved.loading && <p className="hint">예약된 시간을 불러오는 중…</p>}
                   <TimeSlots selection={selection} isDisabled={isDisabled} onPick={pick} />
-                </>
+                  <p className={`hint hint--${hint?.tone ?? 'none'}`} role="status" aria-live="polite">
+                    {hint?.text}
+                  </p>
+                </div>
               )}
-              <p className={`hint hint--${hint?.tone ?? 'none'}`} role="status" aria-live="polite">
-                {hint?.text}
-              </p>
             </>
           ) : (
             <div className="form">

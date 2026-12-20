@@ -68,68 +68,70 @@ export default function RoomListPage({ rooms, onRetry, onReserve, onShowReservat
         </div>
       </section>
 
-      {!rooms.loading && !rooms.error && (
-        <div className="count">
-          <span>
-            회의실 <strong>{visible.length}</strong>개
-          </span>
-          {filtered && (
-            <button type="button" className="link-btn" onClick={() => setFilter(EMPTY_FILTER)}>
+      <div className="results">
+        {!rooms.loading && !rooms.error && (
+          <div className="count">
+            <span>
+              회의실 <strong>{visible.length}</strong>개
+            </span>
+            {filtered && (
+              <button type="button" className="link-btn" onClick={() => setFilter(EMPTY_FILTER)}>
+                필터 초기화
+              </button>
+            )}
+          </div>
+        )}
+
+        <StatusBox
+          loading={rooms.loading}
+          error={rooms.error}
+          onRetry={onRetry}
+          empty={visible.length === 0}
+          emptyText="조건에 맞는 회의실이 없어요."
+          emptyAction={
+            <button type="button" className="btn btn--outline" onClick={() => setFilter(EMPTY_FILTER)}>
               필터 초기화
             </button>
-          )}
-        </div>
-      )}
+          }
+        />
 
-      <StatusBox
-        loading={rooms.loading}
-        error={rooms.error}
-        onRetry={onRetry}
-        empty={visible.length === 0}
-        emptyText="조건에 맞는 회의실이 없어요."
-        emptyAction={
-          <button type="button" className="btn btn--outline btn--sm" onClick={() => setFilter(EMPTY_FILTER)}>
-            필터 초기화
-          </button>
-        }
-      />
-
-      {!rooms.loading && !rooms.error && (
-        <ul className="list">
-          {visible.map((room) => {
-            const open = openId === room.id
-            return (
-              <li key={room.id} className={`card${open ? ' card--open' : ''}`}>
-                <button
-                  type="button"
-                  className="card__main"
-                  aria-expanded={open}
-                  onClick={() => setOpenId(open ? null : room.id)}
-                >
-                  <span className="card__body">
-                    <span className="card__title">{room.name}</span>
-                    <span className="card__meta">
-                      <span><Icon name="users" size={15} /> 최대 {room.capacity}명</span>
-                      {room.location && <span><Icon name="pin" size={15} /> {room.location}</span>}
+        {!rooms.loading && !rooms.error && (
+          <ul className="list">
+            {visible.map((room) => {
+              const open = openId === room.id
+              return (
+                <li key={room.id} className={`card${open ? ' card--open' : ''}`}>
+                  <button
+                    type="button"
+                    className="card__main"
+                    aria-expanded={open}
+                    onClick={() => setOpenId(open ? null : room.id)}
+                  >
+                    <span className="card__body">
+                      <span className="card__title">{room.name}</span>
+                      <span className="card__meta">
+                        <span><Icon name="users" size={15} /> 최대 {room.capacity}명</span>
+                        {room.location && <span><Icon name="pin" size={15} /> {room.location}</span>}
+                      </span>
                     </span>
-                  </span>
-                  <Icon name="chevronDown" className="card__chev" />
-                </button>
-                {open && (
-                  <div className="card__actions">
-                    <button type="button" className="btn btn--primary" onClick={() => onReserve(room)}>
-                      예약하기
-                    </button>
-                    <button type="button" className="btn btn--outline" onClick={() => onShowReservations(room.id)}>
-                      예약현황보기
-                    </button>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                    <Icon name="chevronDown" className="card__chev" />
+                  </button>
+                  {open && (
+                    <div className="card__actions">
+                      <button type="button" className="btn btn--primary" onClick={() => onReserve(room)}>
+                        예약하기
+                      </button>
+                      <button type="button" className="btn btn--outline" onClick={() => onShowReservations(room.id)}>
+                        예약현황보기
+                      </button>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
     </>
   )
 }
