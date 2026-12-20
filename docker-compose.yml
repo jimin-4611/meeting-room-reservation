@@ -9,3 +9,23 @@ services:
       MYSQL_DATABASE: meeting_room
       TZ: Asia/Seoul
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  # 동시 예약 부하 테스트. 평소 docker compose up에는 포함되지 않고, 아래처럼 따로 실행한다.
+  #   docker compose --profile k6 run --rm k6
+  # 백엔드(8080)는 호스트에서 먼저 실행해 둔다. 컨테이너에서는 host.docker.internal로 접근한다.
+  k6:
+    image: grafana/k6:1.5.0
+    profiles: ["k6"]
+    volumes:
+      - ./k6:/scripts:ro
+      - ./k6/results:/results
+    environment:
+      BASE_URL: http://host.docker.internal:8080
+      # k6 내장 웹 대시보드를 켜고, 끝날 때 HTML 파일로 내보낸다. 테스트가 1초도 안 걸려 수집 간격을 1초로 줄인다.
+      K6_WEB_DASHBOARD: "true"
+      K6_WEB_DASHBOARD_PERIOD: 1s
+      K6_WEB_DASHBOARD_EXPORT: /results/dashboard.html
+      # handleSummary가 만드는 응답 코드별 보고서 위치
+      REPORT_PATH: /results/summary.html
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: run /scripts/concurrent-reservation.js
