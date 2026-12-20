@@ -706,6 +706,101 @@ input[aria-invalid='true'] {
   }
 }
 
+/* 알림 팝업: 예약하기 창(20)보다 위에 뜬다. 제목과 본문은 한 묶음 8, 본문과 버튼 사이 24 */
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s2);
+  background: rgb(29 29 31 / 50%);
+  animation: popup-fade 0.2s ease-out;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: 100%;
+  max-width: 360px;
+  padding: var(--s3);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 16px 40px rgb(29 29 31 / 24%);
+  animation: popup-in 0.2s ease-out;
+}
+
+.popup__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.popup__title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.popup__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.popup__details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s1) var(--s2);
+  margin: 0;
+  padding: var(--s2);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.popup__details dt {
+  color: var(--ink-3);
+}
+
+.popup__details dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.popup__note {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.popup__btn {
+  width: 100%;
+}
+
+@keyframes popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-backdrop,
+  .popup {
+    animation: none;
+  }
+}
+
 /* 입력: 입력 칸 하나(이름표, 칸, 도움말)는 8, 칸 사이는 24 */
 .form {
   display: flex;

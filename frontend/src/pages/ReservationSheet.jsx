@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createReservation, getReservations } from '../api/client.js'
 import Calendar from '../components/Calendar.jsx'
 import Icon from '../components/Icon.jsx'
+import Popup from '../components/Popup.jsx'
 import TimeSlots from '../components/TimeSlots.jsx'
 import { RESET_REASON, nextSelection, rangeHasBlocked, reservedSlots } from '../utils/slotSelection.js'
 import {
@@ -37,7 +38,12 @@ function validate(name, password) {
 }
 
 // 겹침이나 시간 규칙 위반(예: 고르는 사이 시작 시각이 지남)은 시간을 다시 골라야 하므로 1단계로 돌려보낸다.
-const RESELECT_TIME_CODES = new Set(['RESERVATION_CONFLICT', 'INVALID_TIME', 'PAST_TIME'])
+// 이 응답들은 잘 보이도록 팝업으로 알린다. 제목은 코드별로, 본문은 서버 메시지를 그대로 쓴다.
+const RESELECT_TITLE = {
+  RESERVATION_CONFLICT: '이미 예약된 시간이에요',
+  INVALID_TIME: '예약할 수 없는 시간이에요',
+  PAST_TIME: '이미 지난 시간이에요',
+}
 
 export default function ReservationSheet({ room, onClose, onReserved }) {
   const today = seoulNow().date
@@ -53,6 +59,8 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
   const [submitError, setSubmitError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [checking, setChecking] = useState(false)
+  // 시간을 다시 골라야 하는 실패 알림 팝업 { title, message }
+  const [notice, setNotice] = useState(null)
   // 날짜나 시간을 바꾸면 늘린다. '다음' 확인 중에 선택이 바뀌면 늦게 온 응답을 버리기 위해 쓴다.
   const checkSeq = useRef(0)
   const nameRef = useRef(null)
@@ -127,12 +135,12 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
       setReserved({ loading: false, error: null, blocked })
       if (rangeHasBlocked(selection, blocked)) {
         setSelection(null)
-        setHint({ tone: 'error', text: '방금 다른 사람이 예약한 시간이 있어요. 다른 시간을 선택해 주세요.' })
+        setNotice({ title: RESELECT_TITLE.RESERVATION_CONFLICT, message: '방금 다른 사람이 예약한 시간이 있어요. 다른 시간을 선택해 주세요.' })
         return
       }
       if (isPastSlot(date, selection.s, seoulNow())) {
         setSelection(null)
-        setHint({ tone: 'error', text: '선택한 시작 시간이 지났어요. 다른 시간을 선택해 주세요.' })
+        setNotice({ title: RESELECT_TITLE.PAST_TIME, message: '선택한 시작 시간이 지났어요. 다른 시간을 선택해 주세요.' })
         return
       }
       setSubmitError(null)
@@ -162,10 +170,11 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
       })
       onReserved(created)
     } catch (err) {
-      if (RESELECT_TIME_CODES.has(err.code)) {
+      if (RESELECT_TITLE[err.code]) {
         setStep(1)
         setSelection(null)
-        setHint({ tone: 'error', text: `${err.message} 다른 시간을 선택해 주세요.` })
+        setHint(null)
+        setNotice({ title: RESELECT_TITLE[err.code], message: `${err.message} 다른 시간을 선택해 주세요.` })
         refetch()
       } else {
         setSubmitError(err.message)
@@ -177,7 +186,7 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
 
   return (
     <div className="sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onSubmit={submit} noValidate>
+      <form inert={!!notice} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onSubmit={submit} noValidate>
         <header className="sheet__head">
           <h2 id="sheet-title">예약하기</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="닫기">
@@ -280,6 +289,11 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
           )}
         </footer>
       </form>
+      {notice && (
+        <Popup title={notice.title} onClose={() => setNotice(null)}>
+          <p>{notice.message}</p>
+        </Popup>
+      )}
     </div>
   )
 }
