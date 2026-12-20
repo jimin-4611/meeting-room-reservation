@@ -4,7 +4,7 @@ import Calendar from '../components/Calendar.jsx'
 import Icon from '../components/Icon.jsx'
 import Popup from '../components/Popup.jsx'
 import TimeSlots from '../components/TimeSlots.jsx'
-import { RESET_REASON, nextSelection, rangeHasBlocked, reservedSlots } from '../utils/slotSelection.js'
+import { nextSelection, rangeHasBlocked, reservedSlots } from '../utils/slotSelection.js'
 import {
   SLOT_MINUTES,
   defaultReservationDate,
@@ -15,11 +15,6 @@ import {
   seoulNow,
   slotIndexOf,
 } from '../utils/time.js'
-
-const RESET_MESSAGE = {
-  [RESET_REASON.BLOCKED]: '사이에 예약된 시간이 있어 새로 선택했어요.',
-  [RESET_REASON.TOO_LONG]: '최대 4시간까지 이어서 선택할 수 있어 새로 선택했어요.',
-}
 
 function summary(date, selection) {
   if (!selection) return `${formatDateLabel(date)} · 시간을 선택해 주세요`
@@ -115,7 +110,8 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
     checkSeq.current += 1
     const result = nextSelection(selection, i, isDisabled)
     setSelection(result.selection)
-    setHint(result.reset ? { tone: 'warn', text: RESET_MESSAGE[result.reset] } : null)
+    // 선택이 초기화돼도(사이에 예약된 칸, 4시간 초과) 안내 없이 새 선택만 보여 준다.
+    setHint(null)
   }
 
   // 이름과 비밀번호를 입력하기 전에 그사이 다른 사람이 예약했는지 다시 조회한다.
