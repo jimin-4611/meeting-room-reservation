@@ -5,7 +5,7 @@ const ITEMS = [
   { view: 'reservations', label: '예약 현황', icon: 'calendar' },
 ]
 
-export default function Remote({ view, onNavigate }) {
+export default function Remote({ view, onNavigate, onTop }) {
   return (
     <nav className="remote" aria-label="화면 이동">
       {ITEMS.map((item) => (
@@ -23,7 +23,7 @@ export default function Remote({ view, onNavigate }) {
       <button
         type="button"
         className="remote__btn"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onClick={onTop}
       >
         <Icon name="up" size={20} />
         맨 위로

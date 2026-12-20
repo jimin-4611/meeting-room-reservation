@@ -151,6 +151,11 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b, 'ko', { numeric: true }))
   }, [rooms.data])
 
+  // 목록은 상자 안에서만 스크롤되므로, 펼친 줄과 비밀번호 입력창이 상자 아래로 가려지지 않게 보이는 곳까지 옮긴다.
+  useEffect(() => {
+    if (openId !== null) document.querySelector('.row--open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [openId, cancelId])
+
   const toggle = (id) => {
     setOpenId(openId === id ? null : id)
     setCancelId(null)
@@ -295,29 +300,31 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
           </div>
         )}
 
-        <StatusBox
-          loading={result.loading}
-          error={result.error}
-          onRetry={refresh}
-          empty={visible.length === 0}
-          emptyText="조건에 맞는 예약이 없어요."
-        />
+        <div className="scroll-box" id="list-scroll">
+          <StatusBox
+            loading={result.loading}
+            error={result.error}
+            onRetry={refresh}
+            empty={visible.length === 0}
+            emptyText="조건에 맞는 예약이 없어요."
+          />
 
-        {!result.loading && !result.error && visible.length > 0 && (
-          date ? (
-            <ul className="list">{visible.map(renderRow)}</ul>
-          ) : (
-            groups.map(([date, list]) => (
-              <section key={date} className="group">
-                <h2 className="group__title">
-                  {formatDateLabel(date)}
-                  {date === today && <span className="badge">오늘</span>}
-                </h2>
-                <ul className="list">{list.map(renderRow)}</ul>
-              </section>
-            ))
-          )
-        )}
+          {!result.loading && !result.error && visible.length > 0 && (
+            date ? (
+              <ul className="list">{visible.map(renderRow)}</ul>
+            ) : (
+              groups.map(([date, list]) => (
+                <section key={date} className="group">
+                  <h2 className="group__title">
+                    {formatDateLabel(date)}
+                    {date === today && <span className="badge">오늘</span>}
+                  </h2>
+                  <ul className="list">{list.map(renderRow)}</ul>
+                </section>
+              ))
+            )
+          )}
+        </div>
       </div>
     </>
   )

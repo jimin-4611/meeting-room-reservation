@@ -5,6 +5,7 @@
  * - 왼쪽 정렬: 페이지 안의 모든 내용은 같은 왼쪽 선(.page 안쪽 여백)에서 시작한다.
  * - 버튼: 높이 48 이상, 위아래로 붙는 버튼 사이는 8.
  * - 선택 칩 줄: 줄을 넘기지 않고 가로로 스크롤한다(.scroll-row).
+ * - 스크롤: 창 전체가 아니라 페이지 상자 안의 목록(.scroll-box)만 세로로 스크롤한다.
  */
 :root {
   --ink: #1d1d1f;
@@ -103,18 +104,25 @@ input[aria-invalid='true'] {
 
 /* 세로로 8씩 띄우는 묶음 */
 .stack,
-.results {
+.results,
+.scroll-box {
   display: flex;
   flex-direction: column;
   gap: var(--s1);
 }
 
-/* 레이아웃: 가운데 목록 + 오른쪽 리모컨 */
+/*
+ * 레이아웃: 가운데 페이지 상자 + 오른쪽 리모컨. 상자는 화면 높이에 맞추고 창은 스크롤하지 않는다.
+ * 화면이 760px보다 낮으면 목록 상자가 약 250px보다 작아지므로, 그때만 상자 높이를 760px로 두고 모자란 만큼 창을 스크롤한다.
+ */
 .layout {
   display: flex;
   justify-content: center;
   align-items: flex-start;
   gap: var(--s2);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 760px;
   padding: var(--s3) var(--s2);
 }
 
@@ -125,7 +133,8 @@ input[aria-invalid='true'] {
   gap: var(--s3);
   width: 100%;
   max-width: 480px;
-  min-height: calc(100vh - 2 * var(--s3));
+  height: 100%;
+  overflow: hidden;
   padding: var(--s3);
   background: var(--paper);
   border-radius: var(--radius-lg);
@@ -306,6 +315,24 @@ input[aria-invalid='true'] {
   font-size: 13px;
   color: var(--ink-3);
   text-decoration: underline;
+}
+
+/* 결과 묶음: 개수 줄은 고정, 그 아래 목록 상자만 스크롤 */
+.results {
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll-box {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 상자 가장자리에 잘리지 않게 목록 안 포커스 테두리는 안쪽에 그린다. */
+.scroll-box :focus-visible {
+  outline-offset: -2px;
 }
 
 /* 버튼 */
@@ -508,7 +535,7 @@ input[aria-invalid='true'] {
   width: 100%;
 }
 
-/* 예약 목록: 날짜 묶음 안 8, 묶음 사이 24(결과 묶음 간격 8 + 16) */
+/* 예약 목록: 날짜 묶음 안 8, 묶음 사이 24(목록 상자 간격 8 + 16) */
 .group {
   display: flex;
   flex-direction: column;
@@ -875,14 +902,18 @@ input[aria-invalid='true'] {
 @media (max-width: 767px) {
   .layout {
     display: block;
-    padding: 0 0 calc(var(--remote-h) + var(--s2) + var(--s3));
+    padding: 0;
   }
 
   .page {
     max-width: none;
-    min-height: 100vh;
     border-radius: 0;
     padding: var(--s3) var(--s2);
+  }
+
+  /* 아래에 떠 있는 리모컨(높이 + 아래 여백 16)에 마지막 항목이 가려지지 않게 비워 둔다. */
+  .scroll-box {
+    padding-bottom: calc(var(--remote-h) + var(--s2));
   }
 
   .remote-wrap {
