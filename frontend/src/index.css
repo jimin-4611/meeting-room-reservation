@@ -165,7 +165,6 @@ input[aria-invalid='true'] {
 .remote {
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
   padding: var(--s1);
   background: var(--paper);
   border: 1px solid var(--line-soft);
@@ -195,6 +194,55 @@ input[aria-invalid='true'] {
   background: var(--ink);
   color: var(--paper);
   font-weight: 600;
+}
+
+/*
+ * 접고 펴기: 그리드 줄 높이를 0fr과 1fr 사이로 바꿔 실제 내용 높이만큼 자연스럽게 움직인다.
+ * 접기 버튼과 이동 버튼 사이 8은 안쪽 목록의 위 여백이라 접을 때 함께 사라진다.
+ */
+.remote__items {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: 1fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s ease,
+    grid-template-columns 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.remote--open .remote__items {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.remote__items-inner {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.remote__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding-top: var(--s1);
+}
+
+/* 펼쳐 있으면 위(접히는 쪽), 접혀 있으면 아래(펼쳐지는 쪽)를 가리킨다. */
+.remote__toggle-icon {
+  transition: transform 0.3s ease;
+}
+
+.remote--open .remote__toggle-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remote__items,
+  .remote__toggle-icon {
+    transition: none;
+  }
 }
 
 /* 필터: 이름표는 위, 칩은 아래. 모두 같은 왼쪽 선에서 시작한다. */
@@ -924,8 +972,37 @@ input[aria-invalid='true'] {
     z-index: 10;
   }
 
+  /* 모바일은 가로 리모컨: 접기 버튼을 오른쪽 끝에 두고 이동 버튼은 그 왼쪽으로 펼친다. */
   .remote {
+    flex-direction: row-reverse;
+  }
+
+  .remote__items,
+  .remote--open .remote__items {
+    grid-template-rows: 1fr;
+  }
+
+  .remote__items {
+    grid-template-columns: 0fr;
+  }
+
+  .remote--open .remote__items {
+    grid-template-columns: 1fr;
+  }
+
+  .remote__list {
     flex-direction: row;
+    padding-top: 0;
+    padding-right: var(--s1);
+  }
+
+  /* 펼쳐 있으면 오른쪽(접히는 쪽), 접혀 있으면 왼쪽(펼쳐지는 쪽)을 가리킨다. */
+  .remote__toggle-icon {
+    transform: rotate(90deg);
+  }
+
+  .remote--open .remote__toggle-icon {
+    transform: rotate(-90deg);
   }
 
   .remote__btn {

@@ -42,13 +42,6 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
-  // 회의실 목록과 예약 현황은 페이지 상자 안의 목록만 스크롤된다. 맨 위로는 그 목록을 올린다.
-  const scrollListTop = () => {
-    document.getElementById('list-scroll')?.scrollTo({ top: 0, behavior: 'smooth' })
-    // 창이 낮아 창 스크롤로 넘어간 경우에만 창도 올린다. 두 부드러운 스크롤을 함께 걸면 브라우저가 앞의 것을 멈춘다.
-    if (window.scrollY > 0) window.scrollTo({ top: 0 })
-  }
-
   const closeSheet = useCallback(() => setSheetRoom(null), [])
 
   const showRoomReservations = (roomId) => {
@@ -76,7 +69,7 @@ export default function App() {
         )}
       </main>
       <aside className="remote-wrap" inert={!!sheetRoom}>
-        <Remote view={view} onNavigate={navigate} onTop={scrollListTop} />
+        <Remote view={view} onNavigate={navigate} />
       </aside>
       {sheetRoom && (
         <ReservationSheet
