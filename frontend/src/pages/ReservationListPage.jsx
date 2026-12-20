@@ -117,6 +117,8 @@ export default function ReservationListPage({ rooms, filter, onFilterChange, onT
   }
 
   const update = (patch) => {
+    // 이미 고른 값을 다시 누르면 조회가 다시 돌지 않으므로 '불러오는 중'으로 바꾸지 않는다.
+    if (Object.entries(patch).every(([k, v]) => filter[k] === v)) return
     setResult((r) => ({ ...r, loading: true, error: null }))
     setOpenId(null)
     setCancelId(null)
