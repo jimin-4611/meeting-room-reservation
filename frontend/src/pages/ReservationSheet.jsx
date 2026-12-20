@@ -3,7 +3,7 @@ import { createReservation, getReservations } from '../api/client.js'
 import Calendar from '../components/Calendar.jsx'
 import Icon from '../components/Icon.jsx'
 import TimeSlots from '../components/TimeSlots.jsx'
-import { RESET_REASON, nextSelection, reservedSlots } from '../utils/slotSelection.js'
+import { RESET_REASON, nextSelection, rangeHasBlocked, reservedSlots } from '../utils/slotSelection.js'
 import {
   SLOT_MINUTES,
   defaultReservationDate,
@@ -52,6 +52,9 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [checking, setChecking] = useState(false)
+  // 날짜나 시간을 바꾸면 늘린다. '다음' 확인 중에 선택이 바뀌면 늦게 온 응답을 버리기 위해 쓴다.
+  const checkSeq = useRef(0)
   const nameRef = useRef(null)
 
   useEffect(() => {
@@ -93,6 +96,7 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
 
   const changeDate = (next) => {
     if (next === date) return
+    checkSeq.current += 1
     setDate(next)
     setSelection(null)
     setHint(null)
@@ -100,18 +104,44 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
   }
 
   const pick = (i) => {
+    checkSeq.current += 1
     const result = nextSelection(selection, i, isDisabled)
     setSelection(result.selection)
     setHint(result.reset ? { tone: 'warn', text: RESET_MESSAGE[result.reset] } : null)
   }
 
-  const goNext = () => {
+  // 이름과 비밀번호를 입력하기 전에 그사이 다른 사람이 예약했는지 다시 조회한다.
+  // 입력을 마친 뒤에야 실패를 알게 되는 일을 줄이려는 사전 확인이다. 겹침은 서버가 예약 등록 때 잠금으로 막는다.
+  const goNext = async () => {
     if (!selection) {
       setHint({ tone: 'warn', text: '시간을 먼저 선택해 주세요.' })
       return
     }
-    setSubmitError(null)
-    setStep(2)
+    const seq = ++checkSeq.current
+    setChecking(true)
+    setHint(null)
+    try {
+      const list = await getReservations({ roomId: room.id, date })
+      if (seq !== checkSeq.current) return
+      const blocked = reservedSlots(list, slotIndexOf)
+      setReserved({ loading: false, error: null, blocked })
+      if (rangeHasBlocked(selection, blocked)) {
+        setSelection(null)
+        setHint({ tone: 'error', text: '방금 다른 사람이 예약한 시간이 있어요. 다른 시간을 선택해 주세요.' })
+        return
+      }
+      if (isPastSlot(date, selection.s, seoulNow())) {
+        setSelection(null)
+        setHint({ tone: 'error', text: '선택한 시작 시간이 지났어요. 다른 시간을 선택해 주세요.' })
+        return
+      }
+      setSubmitError(null)
+      setStep(2)
+    } catch (e) {
+      if (seq === checkSeq.current) setHint({ tone: 'error', text: `예약 현황을 확인하지 못했어요. ${e.message}` })
+    } finally {
+      setChecking(false)
+    }
   }
 
   const submit = async (e) => {
@@ -233,8 +263,8 @@ export default function ReservationSheet({ room, onClose, onReserved }) {
               <button key="close" type="button" className="btn btn--outline btn--lg" onClick={onClose}>
                 닫기
               </button>
-              <button key="next" type="button" className="btn btn--primary btn--lg" onClick={goNext}>
-                다음
+              <button key="next" type="button" className="btn btn--primary btn--lg" onClick={goNext} disabled={checking}>
+                {checking ? '확인 중…' : '다음'}
               </button>
             </>
           ) : (

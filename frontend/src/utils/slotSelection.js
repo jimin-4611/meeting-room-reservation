@@ -39,3 +39,9 @@ export function reservedSlots(reservations, slotIndexOf) {
   }
   return blocked
 }
+
+/** 선택 범위({ s, e }, 양 끝 포함) 안에 막힌 칸이 하나라도 있는지. */
+export function rangeHasBlocked(selection, blocked) {
+  for (let i = selection.s; i <= selection.e; i++) if (blocked.has(i)) return true
+  return false
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { nextSelection, reservedSlots, RESET_REASON } from './slotSelection.js'
+import { nextSelection, rangeHasBlocked, reservedSlots, RESET_REASON } from './slotSelection.js'
 import { slotIndexOf } from './time.js'
 
 const none = () => false
@@ -67,4 +67,12 @@ test('예약 10:00~11:30은 10:00, 10:30, 11:00 칸을 막고 11:30은 막지 �
   const blocked = reservedSlots([{ startTime: '10:00', endTime: '11:30' }], slotIndexOf)
   assert.deepEqual([...blocked].sort((a, b) => a - b), [idx('10:00'), idx('10:30'), idx('11:00')])
   assert.equal(blocked.has(idx('11:30')), false)
+})
+
+test('선택 범위 안에 막힌 칸이 있으면 true, 경계 밖이면 false', () => {
+  const blocked = new Set([4, 5])
+  assert.equal(rangeHasBlocked({ s: 2, e: 4 }, blocked), true)
+  assert.equal(rangeHasBlocked({ s: 5, e: 5 }, blocked), true)
+  assert.equal(rangeHasBlocked({ s: 0, e: 3 }, blocked), false)
+  assert.equal(rangeHasBlocked({ s: 6, e: 9 }, blocked), false)
 })
